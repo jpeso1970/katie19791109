@@ -1,12 +1,10 @@
 /* Katie's Flight Path — interactions
-   - Checklist persistence in localStorage
+   - Interactive checklist progress
    - Animated progress ring
    - Smooth nav on scroll
 */
 (() => {
   'use strict';
-
-  const STORAGE_KEY = 'katie-flight-path::checklist::v1';
   const checklist = document.getElementById('checklist');
   if (!checklist) return;
 
@@ -34,27 +32,6 @@
     'Cleared for departure. Time to talk to recruiting.'
   ];
 
-  function load() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw);
-      boxes.forEach(box => { if (saved[box.id]) box.checked = true; });
-    } catch (e) {
-      /* ignore */
-    }
-  }
-
-  function save() {
-    try {
-      const state = {};
-      boxes.forEach(box => { state[box.id] = box.checked; });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      /* ignore */
-    }
-  }
-
   function update() {
     const done = boxes.filter(b => b.checked).length;
     const total = boxes.length;
@@ -65,16 +42,14 @@
   }
 
   boxes.forEach(box => {
-    box.addEventListener('change', () => { save(); update(); });
+    box.addEventListener('change', update);
   });
 
   resetBtn.addEventListener('click', () => {
     boxes.forEach(b => { b.checked = false; });
-    save();
     update();
   });
 
-  load();
   // animate from zero to current on first paint
   requestAnimationFrame(() => requestAnimationFrame(update));
 
